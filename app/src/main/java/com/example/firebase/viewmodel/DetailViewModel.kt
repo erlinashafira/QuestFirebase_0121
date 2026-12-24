@@ -1,3 +1,5 @@
+@file:OptIn(InternalSerializationApi::class)
+
 package com.example.firebase.viewmodel
 
 import androidx.compose.runtime.getValue
@@ -10,11 +12,13 @@ import com.example.firebase.modeldata.Siswa
 import com.example.firebase.repositori.RepositorySiswa
 import com.example.firebase.view.route.DestinasiDetail
 import kotlinx.coroutines.launch
+import kotlinx.serialization.InternalSerializationApi
+import java.io.IOException
 
 sealed interface StatusUIDetail {
-    data class Success(val satuSiswa: Siswa) : StatusUIDetail
-    data object Error : StatusUIDetail
-    data object Loading : StatusUIDetail
+    data class Success(val satusiswa: Siswa?) : StatusUIDetail
+    object Error : StatusUIDetail
+    object Loading : StatusUIDetail
 }
 
 class DetailViewModel(
@@ -22,34 +26,14 @@ class DetailViewModel(
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
 
-    private val idSiswa: Long = checkNotNull(savedStateHandle[DestinasiDetail.itemIdArg])
+    private val idSiswa: Long =
+        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
     var statusUIDetail: StatusUIDetail by mutableStateOf(StatusUIDetail.Loading)
         private set
 
     init {
         getSatuSiswa()
-    }
-
-    fun getSatuSiswa() {
-        viewModelScope.launch {
-            statusUIDetail = StatusUIDetail.Loading
-            val hasil = repositorySiswa.getSatuSiswa(idSiswa)
-            statusUIDetail = if (hasil != null) {
-                StatusUIDetail.Success(hasil)
-            } else {
-                StatusUIDetail.Error
-            }
-        }
-    }
-
-    suspend fun hapusSatuSiswa(): Boolean {
-        return try {
-            repositorySiswa.hapusSatuSiswa(idSiswa)
-            true
-        } catch (e: Exception) {
-            e.printStackTrace()
-            false
-        }
     }
 }
