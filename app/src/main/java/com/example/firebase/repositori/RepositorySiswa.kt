@@ -20,7 +20,7 @@ class FirebaseRepositorySiswa : RepositorySiswa {
         return try {
             collection.get().await().documents.map { doc ->
                 Siswa(
-                    id = doc.getLong("id") ?: 0L,
+                    id = doc.getLong("id")?.toLong() ?: 0,
                     nama = doc.getString("nama") ?: "",
                     alamat = doc.getString("alamat") ?: "",
                     telpon = doc.getString("telpon") ?: ""
@@ -54,8 +54,7 @@ class FirebaseRepositorySiswa : RepositorySiswa {
                 )
             }
         } catch (e: Exception) {
-            println("gagal baca data siswa: ${e.message}")
-
+            println("Gagal baca data siswa : ${e.message}")
             null
         }
     }
@@ -68,8 +67,7 @@ class FirebaseRepositorySiswa : RepositorySiswa {
                 "id" to siswa.id,
                 "nama" to siswa.nama,
                 "alamat" to siswa.alamat,
-                "telpon" to siswa.telpon,
-
+                "telpon" to siswa.telpon
             )
         ).await()
     }
